@@ -5,7 +5,7 @@ export const SHOP_ITEMS = [ {id: 'rod', name: 'WILLOW ROD', price: 40, blurb: 'W
 }
 export function buyItem(st, id){ const item = SHOP_ITEMS.find((i) => i.id === id);
  if(!item||!canAfford(st, item)) return false; st.coins -= item.price; st.gear[item.id] += 1;
- st.shopNote = `${item.name} Lv${st.gear[item.id]}`; return true;
+ st.shopNote = `${item.name} Lv${st.gear[item.id]} (-${item.price}c)`; return true;
 }
 export function gearSummary(st){ const parts = [];
  if(st.gear.rod)parts.push(`ROD ${st.gear.rod}`); if(st.gear.line)parts.push(`LINE ${st.gear.line}`);
