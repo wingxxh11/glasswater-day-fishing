@@ -1,54 +1,23 @@
-// The bite: fake nibbles teach patience, the real bite is a short
-// window you have to read. Hooking on a nibble scares the fish;
-// waiting through the window loses it. That read is the game.
-
-import { PHASES } from './config.js';
-import { pickSpecies, rollSize } from './cast.js';
-import { startFight } from './reelFight.js';
-
-export function updateWaiting(state, dt, events) {
-  state.modeT += dt;
-  if (state.modeT >= state.nextNibble && state.nibbles < 2 && state.modeT < state.biteAt - 0.5) {
-    state.nibbles += 1;
-    state.nibbleT = 0.35;
-    state.nextNibble = state.modeT + 0.8 + state.rng() * 0.9;
-    events.push('nibble');
-  }
-  if (state.nibbleT > 0) state.nibbleT -= dt;
-  if (state.modeT >= state.biteAt) {
-    state.mode = 'bite';
-    state.modeT = 0;
-    state.hookedSpecies = pickSpecies(state);
-    state.hookedSize = rollSize(state, state.hookedSpecies);
-    state.splash = { x: state.bobber.x, y: state.bobber.y, t: 0 };
-    events.push('bite');
-  }
+import {PHASES} from './config.js'; import {pickSpecies, rollSize} from './cast.js';
+import {startFight} from './reelFight.js'; export function updateWaiting(st, dt, events){ st.modeT += dt;
+ if(st.modeT >= st.nextNibble&&st.nibbles < 2&&st.modeT < st.biteAt - .5){ st.nibbles += 1;
+  st.nibbleT = .35; st.nextNibble = st.modeT + .8 + st.rng()*.9; events.push('nibble');
+ }
+ if(st.nibbleT > 0)st.nibbleT -= dt; if(st.modeT >= st.biteAt){ st.mode = 'bite';
+  st.modeT = 0; st.hookedSpecies = pickSpecies(st); st.hookedSize = rollSize(st, st.hookedSpecies);
+  st.splash = {x: st.bobber.x, y: st.bobber.y, t: 0}; events.push('bite');
+ }
 }
-
-export function updateBite(state, dt, events) {
-  state.modeT += dt;
-  const window = PHASES[state.phaseIndex].biteWindow;
-  if (state.modeT > window) {
-    state.mode = 'escaped';
-    state.modeT = 0;
-    state.message = 'TOO SLOW!';
-    events.push('escape');
-  }
+export function updateBite(st, dt, events){ st.modeT += dt;
+ const window = PHASES[st.phaseIndex].biteWindow; if(st.modeT > window){ st.mode = 'escaped';
+  st.modeT = 0; st.message = 'TOO SLOW!'; events.push('escape');
+ }
 }
-
-// One press, three meanings depending on what the water is doing.
-export function pressHook(state, events) {
-  if (state.mode === 'waiting') {
-    state.mode = 'escaped';
-    state.modeT = 0;
-    state.message = 'JUST A NIBBLE!';
-    events.push('escape');
-    return false;
-  }
-  if (state.mode === 'bite') {
-    startFight(state);
-    events.push('hook');
-    return true;
-  }
-  return false;
+export function pressHook(st, events){ if(st.mode === 'waiting'){
+  st.mode = 'escaped'; st.modeT = 0; st.message = 'JUST A NIBBLE!'; events.push('escape'); return false;
+ }
+ if(st.mode === 'bite'){ startFight(st);
+  events.push('hook'); return true;
+ }
+ return false;
 }
